@@ -1,12 +1,127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>James's Website</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The personal website of James: an X-ray diffraction service engineer, physics graduate, and reader of mathematics and history.">
+  <title>James | Notes, Work &amp; Interests</title>
+  <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
-    <h1>Hello, I'm James.</h1>
-    <p>This is my personal website.</p>
+<body class="theme-home">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="James — home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          <span class="brand-name">James</span>
+          <span class="brand-subtitle">Notes &amp; field work</span>
+        </span>
+      </a>
+      <p class="nav-label">Explore</p>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="./" aria-current="page"><span class="nav-symbol" aria-hidden="true">○</span>Main page</a>
+        <a class="nav-link" href="math-notes/"><span class="nav-symbol" aria-hidden="true">∑</span>Mathematics interests</a>
+        <a class="nav-link" href="physics-interests/"><span class="nav-symbol" aria-hidden="true">φ</span>Physics interests</a>
+        <a class="nav-link" href="xrd-work/"><span class="nav-symbol" aria-hidden="true">λ</span>X-ray diffraction work</a>
+        <a class="nav-link" href="hobbies/"><span class="nav-symbol" aria-hidden="true">◇</span>Hobbies</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p>A small public record of what I work on, study, and enjoy.</p>
+        <a href="https://github.com/jbcodysc">github.com/jbcodysc</a>
+      </div>
+    </aside>
+
+    <main class="content" id="main-content">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A personal introduction</p>
+          <h1 id="home-title">Hello, I’m James.</h1>
+          <p class="hero-lede">I’m a field service engineer specializing in X-ray diffraction, with a background in physics and a lasting interest in mathematics, history, technology, and the natural world.</p>
+          <div class="hero-actions">
+            <a class="button" href="#about">A little about me</a>
+            <a class="button secondary" href="#contact">Contact</a>
+          </div>
+        </div>
+        <div class="signal-figure" aria-label="Abstract geometric figure suggesting measurement and diffraction">
+          <span class="signal-line" aria-hidden="true"></span>
+          <span class="signal-triangle" aria-hidden="true"></span>
+          <span class="signal-caption">observe · measure · understand</span>
+        </div>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-heading">
+        <div class="section-heading">
+          <h2 id="about-heading">About me</h2>
+          <p class="section-intro">Most of my working life sits at the intersection of scientific ideas, precision instruments, and practical problem-solving. Away from work, I am usually learning something new, following an old historical thread, playing a game, lifting weights, or finding an excuse to be outside.</p>
+        </div>
+        <div class="about-grid">
+          <article class="info-card">
+            <span class="card-number">01</span>
+            <h3>Work</h3>
+            <p>I install, align, maintain, and troubleshoot X-ray diffraction instruments. The work combines physics, electronics, mechanics, software, and a fair amount of patient investigation.</p>
+          </article>
+          <article class="info-card">
+            <span class="card-number">02</span>
+            <h3>Study</h3>
+            <p>I have a bachelor’s degree in physics. I continue to read mathematics and physics because I enjoy understanding not only that something works, but why it must work.</p>
+          </article>
+          <article class="info-card">
+            <span class="card-number">03</span>
+            <h3>Curiosity</h3>
+            <p>My interests range from mathematical arguments and scientific instruments to history, strategy games, strength training, travel, and landscapes worth slowing down to see.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="explore-heading">
+        <div class="section-heading">
+          <h2 id="explore-heading">What you’ll find here</h2>
+          <p class="section-intro">This site is meant to grow slowly. Each section can hold short explanations, longer documents, photographs, project records, and notes that are worth keeping in one public place.</p>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card" href="math-notes/">
+            <span class="card-kicker">Mathematics</span>
+            <h3>Questions, arguments, and research notes</h3>
+            <p>Topics I am reading about, attempts to understand proofs, and longer pieces of mathematical work.</p>
+            <span class="card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="topic-card" href="physics-interests/">
+            <span class="card-kicker">Physics</span>
+            <h3>Models, measurement, and physical ideas</h3>
+            <p>Notes on the physics that interests me, from foundational concepts to the behavior of real instruments.</p>
+            <span class="card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="topic-card" href="xrd-work/">
+            <span class="card-kicker">X-ray diffraction</span>
+            <h3>Work in the field</h3>
+            <p>General descriptions of XRD, alignment, instrumentation, and lessons gathered through service work.</p>
+            <span class="card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="topic-card" href="hobbies/">
+            <span class="card-kicker">Beyond work</span>
+            <h3>History, games, training, and nature</h3>
+            <p>The subjects and activities I return to when I have time to follow my curiosity wherever it leads.</p>
+            <span class="card-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" id="contact" aria-labelledby="contact-heading">
+        <div class="contact-card">
+          <div>
+            <h2 id="contact-heading">A real person, in public.</h2>
+            <p>This is a simple personal site rather than a brand or a business. My GitHub profile is the current public point of contact and the home of this site’s source.</p>
+          </div>
+          <a class="button" href="https://github.com/jbcodysc">View my GitHub profile</a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>Personal notes and professional interests.</span>
+        <span>Built simply, on purpose.</span>
+      </footer>
+    </main>
+  </div>
 </body>
 </html>
