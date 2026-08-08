@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="A private, offline-first personal lifting log and progression guide.">
+  <title>Lift Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./program-config.js"></script>
+  <script defer src="./progression.js"></script>
+  <script defer src="./db.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="app-header">
+    <div class="brand-row">
+      <img class="brand-icon" src="./icons/icon-192.png" alt="" width="44" height="44">
+      <div>
+        <h1>Lift Tracker</h1>
+        <p>Private on this device</p>
+      </div>
+      <span id="connection-pill" class="pill" aria-live="polite">Checking…</span>
+    </div>
+  </header>
+
+  <div id="update-banner" class="banner" hidden>
+    <span>A new app version is ready.</span>
+    <button id="reload-update" class="button compact">Reload update</button>
+  </div>
+
+  <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" tabindex="-1">
+    <section id="home-view" class="view" aria-labelledby="home-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Workout rotation</p>
+          <h2 id="home-heading">Next workout</h2>
+        </div>
+        <button id="install-app" class="button secondary compact" hidden>Install app</button>
+      </div>
+
+      <article id="next-workout-card" class="hero-card" aria-live="polite">
+        <p class="muted">Loading your local log…</p>
+      </article>
+
+      <section aria-labelledby="choose-workout-heading">
+        <h3 id="choose-workout-heading">Choose a different workout</h3>
+        <div id="workout-picker" class="button-grid"></div>
+      </section>
+
+      <section class="privacy-card" aria-labelledby="privacy-heading">
+        <h3 id="privacy-heading">Your data stays here</h3>
+        <p>Workout history is stored in this browser on this device. It is not uploaded to GitHub or synchronized to another device.</p>
+        <p id="backup-summary" class="muted">No backup has been exported yet.</p>
+        <button class="button secondary" data-view-target="manage">Backups and settings</button>
+      </section>
+    </section>
+
+    <section id="workout-view" class="view" aria-labelledby="workout-heading" hidden>
+      <div class="section-heading sticky-heading">
+        <div>
+          <p class="eyebrow">Today</p>
+          <h2 id="workout-heading">Workout</h2>
+        </div>
+        <button id="change-workout" class="button ghost compact">Change</button>
+      </div>
+      <p id="workout-guidance" class="info-box"></p>
+      <div id="exercise-list" class="exercise-list"></div>
+      <div id="cardio-panel" hidden></div>
+      <button id="finish-workout" class="button primary full-width finish-button">Finish workout</button>
+    </section>
+
+    <section id="history-view" class="view" aria-labelledby="history-heading" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Local records</p>
+          <h2 id="history-heading">Exercise history</h2>
+        </div>
+        <button id="history-sort" class="button ghost compact" aria-pressed="true">Newest first</button>
+      </div>
+      <label class="field-label" for="history-exercise">Exercise</label>
+      <select id="history-exercise" class="input"></select>
+      <div id="history-content" class="history-content"></div>
+    </section>
+
+    <section id="manage-view" class="view" aria-labelledby="manage-heading" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Program and safety</p>
+          <h2 id="manage-heading">Settings & backups</h2>
+        </div>
+      </div>
+
+      <details class="settings-panel" open>
+        <summary>Backup and restore</summary>
+        <div class="settings-body">
+          <p>Clearing browser/app storage or losing this phone can erase the local log. Export a JSON backup regularly.</p>
+          <div class="button-stack">
+            <button id="export-json" class="button primary">Export full JSON backup</button>
+            <button id="export-csv" class="button secondary">Export readable CSV</button>
+            <button id="choose-import" class="button secondary">Restore from JSON backup</button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p id="backup-detail" class="muted"></p>
+        </div>
+      </details>
+
+      <details class="settings-panel">
+        <summary>Exercise settings</summary>
+        <div class="settings-body">
+          <p class="muted">Changes affect future targets only. Past records stay intact.</p>
+          <div id="exercise-settings"></div>
+        </div>
+      </details>
+
+      <details class="settings-panel">
+        <summary>Install and offline help</summary>
+        <div class="settings-body">
+          <p>Open this page once while online and wait for “Ready offline.” In Chrome, use the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+          <button id="install-help" class="button secondary">Show install help</button>
+          <p id="offline-status" class="muted">Checking offline files…</p>
+        </div>
+      </details>
+
+      <details class="settings-panel">
+        <summary>RPE guide</summary>
+        <div class="settings-body">
+          <p><strong>Bench and squat:</strong> enter the hardest work set, normally the final set.</p>
+          <p><strong>Deadlift:</strong> enter the top-set RPE.</p>
+          <p><strong>Accessories:</strong> enter the hardest or final set.</p>
+          <p>RPE 10 means no repetitions remained; RPE 8 means roughly two remained. Recommendations are advisory—not claims of an objectively optimal prescription.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <button class="nav-button active" data-view="home" aria-current="page"><span aria-hidden="true">⌂</span>Home</button>
+    <button class="nav-button" data-view="workout"><span aria-hidden="true">＋</span>Workout</button>
+    <button class="nav-button" data-view="history"><span aria-hidden="true">≡</span>History</button>
+    <button class="nav-button" data-view="manage"><span aria-hidden="true">⚙</span>Settings</button>
+  </nav>
+
+  <template id="exercise-card-template">
+    <article class="exercise-card">
+      <div class="exercise-title-row">
+        <div>
+          <p class="exercise-number"></p>
+          <h3 class="exercise-name"></h3>
+        </div>
+        <button class="button ghost compact history-button">History</button>
+      </div>
+
+      <div class="exercise-sections">
+        <section class="card-section previous-section">
+          <h4>Previous result</h4>
+          <p class="previous-result"></p>
+        </section>
+
+        <section class="card-section target-section">
+          <div class="subheading-row">
+            <h4>Today’s target</h4>
+            <span class="override-badge" hidden>Manual</span>
+          </div>
+          <p class="today-target"></p>
+          <p class="target-reason muted"></p>
+          <div class="target-actions">
+            <button class="button ghost compact override-button">Override</button>
+            <button class="button ghost compact auto-button" hidden>Use automatic</button>
+          </div>
+          <div class="override-fields compact-grid" hidden>
+            <label>Next weight (lb)<input class="input override-weight" type="number" inputmode="decimal" min="0" step="0.5"></label>
+            <label>Sets<input class="input override-sets" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
+            <label>Reps/set<input class="input override-reps" type="number" inputmode="numeric" min="1" max="50" step="1"></label>
+            <button class="button secondary save-override">Save override</button>
+          </div>
+        </section>
+
+        <section class="card-section entry-section">
+          <h4>Today’s entry</h4>
+          <form class="entry-form">
+            <div class="form-grid">
+              <label>Weight (lb)<input class="input entry-weight" name="weight" type="number" inputmode="decimal" min="0" step="0.5" required></label>
+              <label>Sets<input class="input entry-sets" name="sets" type="number" inputmode="numeric" min="1" max="20" step="1" required></label>
+              <label>Reps per set<input class="input entry-reps" name="reps" type="number" inputmode="numeric" min="1" max="50" step="1" required></label>
+              <label>RPE<select class="input entry-rpe" name="rpe" required></select></label>
+            </div>
+            <div class="deadlift-backoff-fields" hidden>
+              <h4>Backoff work</h4>
+              <p class="muted">Normally 90% of the top-set weight, rounded to 5 lb.</p>
+              <div class="form-grid">
+                <label>Backoff weight (lb)<input class="input entry-backoff-weight" type="number" inputmode="decimal" min="0" step="5"></label>
+                <label>Backoff sets<input class="input entry-backoff-sets" type="number" inputmode="numeric" min="1" max="10" value="2"></label>
+                <label>Reps per backoff<input class="input entry-backoff-reps" type="number" inputmode="numeric" min="1" max="20" value="5"></label>
+              </div>
+              <label class="check-row"><input class="entry-backoffs-completed" type="checkbox" checked> Backoffs completed as prescribed</label>
+            </div>
+            <label class="check-row"><input class="entry-completed" type="checkbox" checked> Completed as prescribed</label>
+            <details class="missed-details">
+              <summary>Record different reps for each set</summary>
+              <label>Set reps, separated by /<input class="input entry-set-reps" type="text" inputmode="numeric" placeholder="6 / 6 / 5 / 4"></label>
+            </details>
+            <label>Notes (optional)<textarea class="input entry-notes" rows="2" maxlength="500"></textarea></label>
+            <button class="button primary full-width save-entry" type="submit">Save result</button>
+          </form>
+        </section>
+
+        <section class="card-section recommendation-section">
+          <h4>Recommended next prescription</h4>
+          <p class="next-recommendation">Save today’s result to see the next prescription.</p>
+          <p class="recommendation-reason muted"></p>
+        </section>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="edit-dialog" class="app-dialog">
+    <form id="edit-form" method="dialog">
+      <div class="dialog-heading">
+        <h2>Edit record</h2>
+        <button class="icon-button" value="cancel" aria-label="Close">×</button>
+      </div>
+      <input id="edit-id" type="hidden">
+      <label>Date<input id="edit-date" class="input" type="date" required></label>
+      <div id="edit-lifting-fields">
+        <div class="form-grid">
+          <label>Weight (lb)<input id="edit-weight" class="input" type="number" inputmode="decimal" min="0" step="0.5"></label>
+          <label>Sets<input id="edit-sets" class="input" type="number" inputmode="numeric" min="1" max="20"></label>
+          <label>Set-by-set reps<input id="edit-reps" class="input" type="text" inputmode="numeric" placeholder="6 / 6 / 6 / 6"></label>
+          <label>RPE<select id="edit-rpe" class="input"></select></label>
+        </div>
+        <label class="check-row"><input id="edit-completed" type="checkbox"> Prescription completed</label>
+        <div id="edit-backoff-fields" class="deadlift-backoff-fields" hidden>
+          <h4>Deadlift backoffs</h4>
+          <div class="form-grid">
+            <label>Backoff weight (lb)<input id="edit-backoff-weight" class="input" type="number" inputmode="decimal" min="0" step="5"></label>
+            <label>Backoff sets<input id="edit-backoff-sets" class="input" type="number" inputmode="numeric" min="1" max="10"></label>
+            <label>Reps per backoff<input id="edit-backoff-reps" class="input" type="number" inputmode="numeric" min="1" max="20"></label>
+          </div>
+          <label class="check-row"><input id="edit-backoffs-completed" type="checkbox"> Backoffs completed as prescribed</label>
+        </div>
+      </div>
+      <div id="edit-cardio-fields" class="form-grid" hidden>
+        <label>Duration (minutes)<input id="edit-duration" class="input" type="number" inputmode="numeric" min="1" max="300"></label>
+        <label class="check-row"><input id="edit-zone2" type="checkbox"> Zone 2</label>
+        <label class="check-row"><input id="edit-sprint" type="checkbox"> Five-minute sprint</label>
+      </div>
+      <label>Notes<textarea id="edit-notes" class="input" rows="3" maxlength="500"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel">Cancel</button>
+        <button id="save-edit" class="button primary" type="submit" value="default">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="app-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel">Cancel</button>
+        <button id="confirm-action" class="button danger" value="confirm">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="app-dialog">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <h2>Install on Android</h2>
+        <button class="icon-button" value="cancel" aria-label="Close">×</button>
+      </div>
+      <ol>
+        <li>Open this page in Chrome while online.</li>
+        <li>Wait until the app says “Ready offline.”</li>
+        <li>Tap Chrome’s three-dot menu.</li>
+        <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. Wording can vary.</li>
+        <li>Open the new Lift Tracker icon once before going offline.</li>
+      </ol>
+      <button class="button primary full-width" value="cancel">Done</button>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" class="app-dialog">
+    <form method="dialog">
+      <h2>Restore this backup</h2>
+      <p><strong>Merge</strong> keeps existing records and adds or updates records from the backup. <strong>Replace</strong> removes this device’s current Lift Tracker data first.</p>
+      <div class="button-stack">
+        <button class="button primary" value="merge">Merge with existing data</button>
+        <button class="button danger" value="replace">Replace existing data</button>
+        <button class="button ghost" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript>
+    <div class="fatal-message">Lift Tracker needs JavaScript enabled to save workouts and work offline.</div>
+  </noscript>
+  <datalist id="increment-suggestions">
+    <option value="2.5"></option>
+    <option value="5"></option>
+    <option value="10"></option>
+  </datalist>
+</body>
+</html>

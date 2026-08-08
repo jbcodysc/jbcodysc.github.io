@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lift Tracker progression tests</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; color: #17202a; }
+    .pass { color: #08783e; }
+    .fail { color: #b42318; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Progression test harness</h1>
+  <pre id="results">Running…</pre>
+  <script src="../program-config.js"></script>
+  <script src="../progression.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const lines = [];
+      let passed = 0;
+      let failed = 0;
+
+      function assert(condition, message) {
+        if (!condition) throw new Error(message || "Assertion failed");
+      }
+
+      function equal(actual, expected, message) {
+        assert(actual === expected, (message || "Values differ") + ": expected " + expected + ", got " + actual);
+      }
+
+      function deepEqual(actual, expected, message) {
+        equal(JSON.stringify(actual), JSON.stringify(expected), message);
+      }
+
+      function test(name, fn) {
+        try {
+          fn();
+          passed += 1;
+          lines.push("PASS  " + name);
+        } catch (error) {
+          failed += 1;
+          lines.push("FAIL  " + name + "\n      " + error.message);
+        }
+      }
+
+      function record(exerciseId, weight, reps, rpe, completed, date) {
+        return {
+          id: [exerciseId, date || "2026-08-08", weight, rpe].join("-"),
+          exerciseId: exerciseId,
+          date: date || "2026-08-08",
+          weight: weight,
+          sets: reps.length,
+          reps: reps,
+          rpe: rpe,
+          completed: completed
+        };
+      }
+
+      test("config and rotation are available", function () {
+        equal(LiftTrackerConfig.rotation.length, 6);
+        equal(LiftTrackerConfig.getWorkout("upper").exerciseIds[0], "bench");
+      });
+
+      test("initial bench repeats 105 lb", function () {
+        const result = Progression.recommend("bench", [record("bench", 105, [6, 6, 6, 6], 9, true)]);
+        equal(result.weight, 105);
+        equal(result.repText, "4×6");
+      });
+
+      test("initial squat increases 155 to 165 lb", function () {
+        const result = Progression.recommend("squat", [record("squat", 155, [5, 5, 5], 8, true)]);
+        equal(result.weight, 165);
+      });
+
+      test("bench RPE 8 increases 105 to 110 lb", function () {
+        const result = Progression.recommend("bench", [record("bench", 105, [6, 6, 6, 6], 8, true)]);
+        equal(result.weight, 110);
+      });
+
+      test("bench RPE 5 is capped at +10 lb", function () {
+        const result = Progression.recommend("bench", [record("bench", 105, [6, 6, 6, 6], 5, true)]);
+        equal(result.weight, 115);
+        assert(result.weight - 105 <= 10);
+      });
+
+      test("missed compound does not increase", function () {
+        const result = Progression.recommend("bench", [record("bench", 105, [6, 6, 5, 4], 7, false)]);
+        equal(result.weight, 105);
+      });
+
+      test("cable fly 2×12 progresses to 2×13", function () {
+        const result = Progression.recommend("cable-fly", [record("cable-fly", 30, [12, 12], 8, true)]);
+        equal(result.weight, 30);
+        deepEqual(result.reps, [13, 13]);
+      });
+
+      test("cable fly 2×15 increases weight and resets reps", function () {
+        const result = Progression.recommend("cable-fly", [record("cable-fly", 30, [15, 15], 8, true)]);
+        equal(result.weight, 35);
+        deepEqual(result.reps, [10, 10]);
+      });
+
+      test("deadlift produces 265 top and 240 backoffs", function () {
+        const result = Progression.recommend("deadlift", [record("deadlift", 255, [5], 8, true)]);
+        equal(result.weight, 265);
+        equal(result.backoffWeight, 240);
+        equal(Progression.formatPrescription(result), "265 lb — 1×5 top; 240 lb — 2×5 backoffs");
+      });
+
+      test("deadlift without history requests a baseline", function () {
+        const result = Progression.recommend("deadlift", []);
+        equal(result.status, "baseline");
+        equal(result.weight, null);
+      });
+
+      test("light squat derives from current heavy-squat target", function () {
+        const result = Progression.recommend("light-squat", [record("squat", 155, [5, 5, 5], 8, true)]);
+        equal(result.heavySquatWeight, 165);
+        equal(result.weight, 130);
+        assert(result.heavySquatRatio >= 0.75 && result.heavySquatRatio <= 0.8);
+      });
+
+      test("manual-target boolean is not interpreted as 1 lb", function () {
+        const heavy = record("squat", 155, [5, 5, 5], 8, true);
+        heavy.manualTarget = true;
+        const result = Progression.recommend("light-squat", [], { heavySquatHistory: [heavy] });
+        equal(result.heavySquatWeight, 165);
+        equal(result.weight, 130);
+      });
+
+      test("context.exercise overrides an accessory increment", function () {
+        const exercise = Object.assign({}, LiftTrackerConfig.getExercise("cable-fly"), { increment: 10 });
+        const result = Progression.recommend(
+          "cable-fly",
+          [record("cable-fly", 30, [15, 15], 8, true)],
+          { exercise: exercise }
+        );
+        equal(result.weight, 40);
+      });
+
+      const output = document.getElementById("results");
+      output.textContent = lines.join("\n") + "\n\n" + passed + " passed; " + failed + " failed.";
+      output.className = failed ? "fail" : "pass";
+      document.documentElement.dataset.testStatus = failed ? "failed" : "passed";
+      document.documentElement.dataset.passed = String(passed);
+      document.documentElement.dataset.failed = String(failed);
+      window.ProgressionTestResult = { passed: passed, failed: failed, lines: lines };
+    })();
+  </script>
+</body>
+</html>
